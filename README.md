@@ -76,11 +76,21 @@ The values below are the delay between protection cycles. A lower delay means fa
 
 Extreme is the fastest option and has minimum delays. Balanced is recommended for normal use, while Safe gives the largest delay and the lowest rate limit risk( 0% risk if youre not doing any other RPC related action).
 
-## Auto Run
+## Auto Run (WIP)
 
-Auto Run coordinates the existing Guard and Drain settings instead of maintaining a second copy of every setting. It can stop by a requested number of complete cycles(Kill round+Drain round) or by a timer. (A timer finishing during a game or drain does not interrupt that active cycle, the current process is allowed to finish first)
+Auto Run automates the full multiplayer shield cycle in a private lobby with consenting players. It runs in four phases:
 
-Auto Run can optionally begin the drain portion after the protection timer, repeat the complete process, and notify the lobby when it stops automatically.
+1. **Scheduling** starts once the lobby reaches Minimum player count before beginning next cycle. In the **Imposters** scheduler, you can pick random players, use the schedule table for upcoming cycles, or let players opt in with `/imp me`. In the **Guard** scheduler, you can choose to protect all living crewmates, pick a random group, or use the schedule table for the upcoming cycles. Random and scheduled impostor picks get a 10 second notice without a additional 30 second window. In `/imp me` mode, players have 30 seconds to register. The host confirms each accepted registration or tells the player why it was rejected. With 10 seconds left, Auto Run announces the registrations so far, but players can still register until the window closes. Before the 10 second notice, Auto Run sends the impostor mode, Guard target mode, protection round timer, and any scheduled names for that cycle in chat to notify others.
+
+2. **Grinding** starts when the protection round begins. After Scheduling, Phase 2 begins. Auto Run has its own Classic / Smarter settings, sub-modes, and Safe / Balanced / Extreme speeds. When the Protection round timer runs out, protection stops and Auto Run ends the round and returns to the lobby for Phase 3.
+
+3. **Drain reports** asks selected Drain players to report the XP they earned that round by typing something like `/XP 4.2K`. If everyone reports and at least one player needs drain rounds, Smart Drain can start early. Otherwise, Auto Run warns at 30 seconds and closes the report window at 40 seconds. If there’s no usable fresh report, it checks for rounds using the existing Smart Drain selections and reports.
+
+4. **Draining** uses Smart Drain. When the new reports determine the round count, it uses the highest number of rounds needed and waits for the players who reported. Once the drain finishes and you’re back in the lobby, Auto Run waits for the minimum player count again before opening Scheduling for the next cycle. If Smart Drain finds no rounds to run, the cycle can finish without a drain round.
+
+There are also commands you can optionally enable to give other players a little more control over the lobby. For example, `/GM voteban` [Player name/Friendcode] bans the player from the lobby after 3 players have voted against the player. `/GM restart` forcefully ends the entire cycle and restarts from phase 1 when configured number of players use the command in order to reset a stale problem in the cycle. Any player can use `/GM help` to get the full list of all the GM commands.
+
+If the timer runs out during a cycle, Auto Run finishes that cycle first. Turn on **Notify others when auto run stops** if you want it to post a chat message when it finishes.
 
 ## Drain
 
@@ -123,7 +133,7 @@ AFK Grind has several recovery methods running in the background so one bad lobb
 
 **Method recovery** can switch between the Client sided GL and AUGL lobby methods when automatic method switching is enabled. If neither method can make a usable lobby, AFK Grind goes on standby on AUGL method and waits for a new code to appear in the glitch tab before starting the process
 
-## Anti-Nuke
+## Anti Nuke
 
 This tab is espically made to stop people from destroying your glitched lobbies. Most of the features in Anti-Nuke are self explanatory, except one, which i will explain myself:
 
